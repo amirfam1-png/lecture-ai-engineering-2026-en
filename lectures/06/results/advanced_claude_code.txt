@@ -1,0 +1,72 @@
+# Claude Code 2.1.332 (Claude Code) - checked 2026-11-29T18:58Z
+
+$ claude mcp add --scope project glossary -- uv run python -m app.mcp_server
+Added stdio MCP server glossary with command: uv run python -m app.mcp_server to project config
+File modified: <repo>/.mcp.json
+
+$ cat .mcp.json
+{
+  "mcpServers": {
+    "glossary": {
+      "type": "stdio",
+      "command": "uv",
+      "args": [
+        "run",
+        "python",
+        "-m",
+        "app.mcp_server"
+      ],
+      "env": {}
+    }
+  }
+}
+$ claude mcp get glossary
+glossary:
+  Scope: Project config (shared via .mcp.json)
+  Status: ⏸ Pending approval (run `claude` to approve)
+  Type: stdio
+  Command: uv
+  Args: run python -m app.mcp_server
+  Environment:
+
+To remove this server, run: claude mcp remove glossary -s project
+
+$ claude mcp list
+Checking MCP server health…
+
+glossary: uv run python -m app.mcp_server - ⏸ Pending approval (run `claude` to approve)
+
+$ claude mcp add glossary-local -- uv run python -m app.mcp_server    # default = local scope
+Added stdio MCP server glossary-local with command: uv run python -m app.mcp_server to local config
+File modified: ~/.claude.json [project: <repo>]
+
+$ claude mcp list
+Checking MCP server health…
+
+glossary: uv run python -m app.mcp_server - ⏸ Pending approval (run `claude` to approve)
+glossary-local: uv run python -m app.mcp_server - √ Connected
+
+# Copy the course url-style entry (no "type") into .mcp.json, as app/mcp_servers.json allows:
+$ cat .mcp.json
+{"mcpServers": {"aws": {"url": "https://knowledge-mcp.global.api.aws"}}}
+$ claude mcp list
+Checking MCP server health…
+
+glossary-local: uv run python -m app.mcp_server - √ Connected
+
+MCP config diagnostics ‼
+
+For help configuring MCP servers, see: https://code.claude.com/docs/en/mcp
+
+[Has warnings] Project config (shared via .mcp.json)
+Location: <repo>/.mcp.json
+ └ [Warning] [aws] mcpServers.aws: Skipped — MCP server "aws" has a "url" but no "type"; add "type": "http" (or "sse" / "ws") to this entry
+
+
+$ claude mcp remove glossary-local -s local
+Removed MCP server glossary-local from local config
+File modified: ~/.claude.json [project: <repo>]
+
+# Reverse check: course agent reading the .mcp.json that Claude Code wrote
+['[server] glossary: starting with command (uv run python -m app.mcp_server)']
+['glossary_search_glossary', 'glossary_get_lecture_summary', 'glossary_make_quiz']

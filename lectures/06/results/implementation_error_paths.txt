@@ -1,0 +1,42 @@
+
+=== A: make_quiz(2), in range ===
+  [tool call]   glossary_make_quiz({"lecture": 2})
+  [tool return] glossary_make_quiz -> {"lecture": 2, "term": "Learning rate", "question": "What does \"Learning rate\" mean?", "answer": "A hyperparameter that determines how far parameters move in 
+  [final] (scripted final answer)
+
+=== B: make_quiz(99), out of course range, then the model answers ===
+  [tool call]   glossary_make_quiz({"lecture": 99})
+  [tool error]  glossary_make_quiz
+  text the model receives next:
+    | Error executing tool make_quiz: lecture=99 is out of range: AIE2026 has Lectures 1-13. Quizzes exist for Lectures 1, 2, 3, 4, 6. Retry only with one of those numbers if the learner named it; otherwise ask the learner which one they want.
+    | 
+    | Fix the errors and try again.
+  [final] (scripted final answer)
+
+=== C: make_quiz(5), real lecture without glossary terms, then the model answers ===
+  [tool call]   glossary_make_quiz({"lecture": 5})
+  [tool error]  glossary_make_quiz
+  text the model receives next:
+    | Error executing tool make_quiz: Lecture 5 exists, but it has no glossary terms yet, so no quiz can be made. Quizzes exist for Lectures 1, 2, 3, 4, 6. Retrying with the same number fails again; tell the learner and offer one of those lectures instead.
+    | 
+    | Fix the errors and try again.
+  [final] (scripted final answer)
+
+=== D: make_quiz(99) twice (model ignores the message) ===
+  [run aborted] UnexpectedModelBehavior: Tool 'glossary_make_quiz' exceeded max retries count of 1. Consider raising the retry limit, or see the docs on tool retries: https://pydantic.dev/docs/ai/tools-toolsets/tools-advanced/#tool-retries
+  [cause]       ModelRetry: Error executing tool make_quiz: lecture=99 is out of range: AIE2026 has Lectures 1-13. Quizzes exist for Lectures 1, 2, 3, 4, 6. Retry only with one of those numbers if the learner named it; otherwise ask the learner which one they want.
+
+=== E-check: make_quiz(99) then corrected make_quiz(3) ===
+  [tool call]   glossary_make_quiz({"lecture": 99})
+  [tool error]  glossary_make_quiz
+  text the model receives next:
+    | Error executing tool make_quiz: lecture=99 is out of range: AIE2026 has Lectures 1-13. Quizzes exist for Lectures 1, 2, 3, 4, 6. Retry only with one of those numbers if the learner named it; otherwise ask the learner which one they want.
+    | 
+    | Fix the errors and try again.
+  [tool call]   glossary_make_quiz({"lecture": 3})
+  [tool return] glossary_make_quiz -> {"lecture": 3, "term": "Agent loop", "question": "What does \"Agent loop\" mean?", "answer": "The process of passing input to the model → executing any tool cal
+  [final] (scripted final answer)
+
+=== E: Lecture 03 behaviour (plain-text reply, no isError) ===
+  [tool call]   make_quiz({"lecture": 99})
+  [tool return] make_quiz -> No glossary terms are registered for Lecture 99. Sessions with terms: 01, 02, 03, 04, 06
