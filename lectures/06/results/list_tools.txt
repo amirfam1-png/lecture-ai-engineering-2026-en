@@ -1,0 +1,27 @@
+$ git status --short   (after Basic step only, before Implementation)
+ M app/mcp_server.py
+
+$ PYDANTIC_AI_NO_BANNER=1 uv run python -m app.mcp_agent --list-tools
+[server] glossary: starting with command (uv run python -m app.mcp_server)
+Tools visible to the model: 3
+
+[glossary_search_glossary]
+  Search the course glossary and return definitions and the sessions that cover the terms.
+  
+  Use before answering about AI engineering terms or words specific to this course (AIE2026).
+  Put only one term to look up in query (for example, "LoRA").
+  Arguments: {"query": {"title": "Query", "type": "string"}}
+
+[glossary_get_lecture_summary]
+  Return key points from the specified session (an integer starting at 1).
+  
+  Use when asked about session content or relationships, such as "What will we learn in Lecture 03?".
+  Arguments: {"lecture": {"title": "Lecture", "type": "integer"}}
+
+[glossary_make_quiz]
+  Pick one glossary term from the given session and return a review question and its answer.
+  
+  Use when the learner asks for a review question, quiz, or self-check,
+  such as "Give me a review question for Lecture 02". lecture is the session number (integer, e.g. 2).
+  Show the question first and reveal the answer only after the learner has tried.
+  Arguments: {"lecture": {"title": "Lecture", "type": "integer"}}
