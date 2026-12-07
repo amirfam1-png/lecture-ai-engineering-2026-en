@@ -4,28 +4,79 @@
 
 ## Exercise
 
-- STEP 3 final plan line: <PASTE e.g. Plan: 36 to add, 0 to change, 0 to destroy.>
+- STEP 3 final plan line: `Plan: 36 to add, 0 to change, 0 to destroy.`
 - STEP 3 block `# aws_lambda_function.chat will be created` (redacted):
 
 ```text
-<PASTE>
+  # aws_lambda_function.chat will be created
+  + resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "97za2F2JQ5p2DkQFhVZZKgsRebHPG5rElraaqnXIPoM="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
+
+      + environment {
+          + variables = {
+              + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::<ACCOUNT_ID>:role/simplechat-shared-bedrock"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
 ```
 
-- STEP 4 final apply line: <PASTE>
-- STEP 4 `cloudfront_distribution_id`: <PASTE>
-- STEP 5 unauthenticated API result (first curl line): <PASTE expected HTTP/2 401>
-- STEP 5 Lambda logs (filtered):
+  Checked before apply: function `simplechat-chat`, runtime `python3.14`, `MODEL_ID = us.amazon.nova-lite-v1:0`, `SHARED_BEDROCK_ROLE_ARN` set, timeout 30 s. No deletions or replacements. `aws_iam_role_policy.chat_lambda_bedrock` allows only `bedrock:InvokeModel`, `bedrock:InvokeModelWithResponseStream` (Resource `*`) and `sts:AssumeRole` on the shared role.
+
+- STEP 4 final apply line: `Apply complete! Resources: 36 added, 0 changed, 0 destroyed.`
+- STEP 4 `cloudfront_distribution_id`: `E3PW2V26TMCHFP`
+- STEP 5 unauthenticated API result (first curl line): `HTTP/2 401`
+- STEP 5 Lambda logs (filtered, redacted):
 
 ```text
-<PASTE>
+2026-12-07T01:06:47.020000+00:00 2026/12/07/[$LATEST]87a9dab7e0af4047ac219f1cbd80d59d Using model: us.amazon.nova-lite-v1:0
+2026-12-07T01:06:49.386000+00:00 2026/12/07/[$LATEST]87a9dab7e0af4047ac219f1cbd80d59d Switching to the shared Bedrock role (temporary, for lecture 7): arn:aws:iam::<ACCOUNT_ID>:role/simplechat-shared-bedrock
+2026-12-07T01:06:50.876000+00:00 2026/12/07/[$LATEST]87a9dab7e0af4047ac219f1cbd80d59d Bedrock response: {"output": {"message": {"content": [{"text": "Terraform state is a record of the resources managed by Terraform, including their current configuration and metadata. It allows Terraform to map real-world resources to its internal code, ensuring accurate and consistent deployments."}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 7, "outputTokens": 40, "totalTokens": 47, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-07T01:06:50.880000+00:00 2026/12/07/[$LATEST]87a9dab7e0af4047ac219f1cbd80d59d REPORT RequestId: b9b7c322-7cd5-4623-8310-dabfc658e8c3	Duration: 5687.26 ms	Billed Duration: 6039 ms	Memory Size: 128 MB	Max Memory Used: 92 MB	Init Duration: 351.53 ms
 ```
 
-- Observations and questions: The 401 comes from the API Gateway Cognito authorizer, so an unauthenticated request never invokes Lambda and never reaches Bedrock. Cost exposure from anonymous traffic is limited to API Gateway and CloudFront.
+- Observations and questions: My own account's Bedrock returned `ThrottlingException` (zero daily token allowance), so Lambda switched to the shared role after one retry. That fallback added about 2.4 s (01:06:47 → 01:06:49) to this first call, so the 5.7 s Duration is not representative of normal latency. The 401 comes from the API Gateway Cognito authorizer, so an unauthenticated request never invokes Lambda and never reaches Bedrock. Cost exposure from anonymous traffic is limited to API Gateway and CloudFront.
 
 ## Homework
 
-- Progress: Basic ✅ / Implementation ✅ / Advanced 1 ✅ / Advanced 2 (2-1 ✅, 2-2 ✅) <EDIT to match what you finished>
-- Work performed: Deployed simplechat with Terraform (saved plan → apply), verified auth and logs, estimated monthly inference cost; switched Nova Lite → Nova Micro and rolled back; replaced Bedrock with the Gemini API using a Secrets Manager key scoped by IAM; added a Lambda `live` alias for Blue/Green canary, switch, rollback and drift handling, first by hand and then with an AI agent under explicit approval gates. Code changes are versioned as patches in `lectures/07/kit/patches/`.
+- Progress: Basic ✅ / Implementation ⏳ / Advanced 1 ⏳ / Advanced 2 ⏳
+- Work performed: Deployed simplechat with Terraform (saved plan reviewed, then applied), verified Cognito sign-in and a chat answer in the browser, confirmed 401 for unauthenticated API calls, read Lambda logs, mapped resources to roles and estimated monthly inference cost. Planned code changes for later levels are kept as patches in `lectures/07/kit/patches/`; redacted evidence is in `lectures/07/evidence/`.
 
 ### Basic
 
@@ -33,10 +84,10 @@
 
 | Item | Value |
 |---|---|
-| Time (UTC) | <PASTE> |
-| Model (`Using model:`) | <PASTE> |
-| Input / output tokens (`usage`) | <PASTE> / <PASTE> |
-| Execution time (`REPORT Duration`) | <PASTE> ms (cold start? <yes/no, Init Duration>) |
+| Time (UTC) | 2026-12-07T01:06:47Z |
+| Model (`Using model:`) | `us.amazon.nova-lite-v1:0` (via the shared Bedrock role) |
+| Input / output tokens (`usage`) | 7 / 40 (`stopReason: end_turn`) |
+| Execution time (`REPORT Duration`) | 5687.26 ms, billed 6039 ms, 92/128 MB used. Cold start: yes, `Init Duration` 351.53 ms. Includes the ~2.4 s fallback to the shared role |
 
 **Access**
 
@@ -66,13 +117,13 @@ Login is required for every chat request; only static assets are public.
 
 Nova Lite, US cross-region, Standard on-demand: input $0.06 / output $0.24 per 1M tokens (lecture slide 95, AWS Bedrock pricing accessed 2026-11-25).
 
-- Per call: <IN> × 0.06/1M + <OUT> × 0.24/1M = $<PASTE>
-- Monthly inference: 20,000 × per-call = **$<PASTE>**
+- Per call: 7 × 0.06/1M + 40 × 0.24/1M = $0.00001002
+- Monthly inference: 20,000 × $0.00001002 = **≈ $0.20 per month**
 - This is a single-turn lower bound. History is resent on every turn (up to 20 messages), so turn *n* costs roughly *n* × the single-turn input. A 5-turn conversation multiplies input tokens by about 3 on average.
 - Other charges before free tier: Lambda (requests + 128 MB × duration), API Gateway REST (per million requests), CloudFront (requests + transfer), S3 (small), CloudWatch Logs (ingestion; the handler logs full payloads, so log volume is worth watching). Compare these against the inference figure once you have real numbers.
 
-- Where I used AI and what I verified myself: AI (Claude) drafted the Advanced 1 and Advanced 2 code changes and this template. I ran every command, read every plan before apply, and all numbers above come from my own logs and plans.
-- Observations and questions: <EDIT>
+- Where I used AI and what I verified myself: Claude (AI) prepared the runbook and patches and operated the Codespace terminal at my request. I signed in to GitHub, approved the AWS device code, signed in to the app and checked the answer myself. Every plan was reviewed (counts, deletions, replacements, IAM) before apply, and all numbers here come from this deployment's plan, logs and state.
+- Observations and questions: At this usage inference is very cheap (about $0.20/month for 20,000 single-turn calls), so the per-request services and log ingestion matter relatively more. The handler logs the full request payload and model response; for production I would log only metadata and token counts to cut log cost and avoid storing user text.
 
 ### Implementation
 
