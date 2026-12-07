@@ -1,0 +1,1 @@
+Terraform state is a file or database that keeps track of the resources managed by Terraform, recording their actual state to enable accurate planning and applying of configuration changes. It ensures that Terraform can accurately reflect the desired state of infrastructure as code.

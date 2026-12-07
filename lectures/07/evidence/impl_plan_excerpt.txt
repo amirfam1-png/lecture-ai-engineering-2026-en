@@ -1,0 +1,3 @@
+  # aws_lambda_function.chat will be updated in-place
+              ~ "MODEL_ID"                = "us.amazon.nova-lite-v1:0" -> "us.amazon.nova-micro-v1:0"
+Plan: 0 to add, 1 to change, 0 to destroy.
