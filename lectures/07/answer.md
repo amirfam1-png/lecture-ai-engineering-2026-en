@@ -75,7 +75,7 @@
 
 ## Homework
 
-- Progress: Basic ✅ / Implementation ⏳ / Advanced 1 ⏳ / Advanced 2 ⏳
+- Progress: Basic ✅ / Implementation ✅ / Advanced 1 ⏳ / Advanced 2 ⏳
 - Work performed: Deployed simplechat with Terraform (saved plan reviewed, then applied), verified Cognito sign-in and a chat answer in the browser, confirmed 401 for unauthenticated API calls, read Lambda logs, mapped resources to roles and estimated monthly inference cost. Planned code changes for later levels are kept as patches in `lectures/07/kit/patches/`; redacted evidence is in `lectures/07/evidence/`.
 
 ### Basic
@@ -128,16 +128,20 @@ Nova Lite, US cross-region, Standard on-demand: input $0.06 / output $0.24 per 1
 ### Implementation
 
 - Change and reason: `model_id` Nova Lite → `us.amazon.nova-micro-v1:0` (tfvars only). Reason: test whether a cheaper text-only model is good enough for short chat answers.
-- Plan differences: <PASTE final line, expected `Plan: 0 to add, 1 to change, 0 to destroy.`> Changed: `aws_lambda_function.chat` in place, `environment.MODEL_ID` only. No replacement.
+- Plan differences: `Plan: 0 to add, 1 to change, 0 to destroy.` Changed: `aws_lambda_function.chat` in place, `environment.MODEL_ID` only. No replacement.
 - Before/after for the same question:
 
 | | Nova Lite | Nova Micro |
 |---|---|---|
-| Answer quality | <PASTE> | <PASTE> |
-| Input / output tokens | <PASTE> | <PASTE> |
-| Warm Duration (ms) | <PASTE> | <PASTE> |
+| Answer (2nd call) | "Terraform state is a record of the resources provisioned by Terraform, tracking the mapping between Terraform configurations and deployed infrastructure. It allows Terraform to understand changes over time…" | "Terraform state is a file or database that keeps track of the resources managed by Terraform, recording their actual state to enable accurate planning and applying of configuration changes…" |
+| Quality | Correct, two sentences, mentions config-to-resource mapping | Correct, two sentences, slightly more generic; no visible quality loss for this question |
+| Input / output tokens | 7 / 40-43 (`end_turn`) | 7 / 47-52 (`end_turn`) |
+| Warm Duration (ms) | 762.97 | 568.59 |
+| Cold Duration (ms, incl. shared-role fallback) | 5188.01 (Init 335.16) | 4279.93 (Init 300.79) |
 
-- Rollback procedure and result: restored `model_id = "us.amazon.nova-lite-v1:0"`, plan <PASTE 1 change>, apply, `Using model: us.amazon.nova-lite-v1:0` confirmed in logs.
+- Rollback procedure and result: restored `model_id = "us.amazon.nova-lite-v1:0"` in `terraform.tfvars` (no tracked files were changed, `git status` clean under `simplechat/`). Plan `0 to add, 1 to change, 0 to destroy`, apply `0 added, 1 changed, 0 destroyed`; logs show `Using model: us.amazon.nova-lite-v1:0` at 01:09:54Z.
+- Method: same question sent with `aws lambda invoke` twice per model (first call cold, second warm), so both models ran under identical conditions. One sample each is too few to claim a latency difference; Micro's answers were slightly longer (more output tokens) but each token is cheaper.
+- Evidence: `lectures/07/evidence/impl_plan_excerpt.txt`, `impl_apply_and_rollback.txt`, `impl_lambda_logs.txt`, `impl_answer_*.txt`.
 
 ### Advanced 1
 
