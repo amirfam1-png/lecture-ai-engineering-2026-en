@@ -22,7 +22,8 @@
 - Results:
   - Step 4 checks: `Lecture 2 · translated PDF, p. 52` -> `cited_pages_retrieved: True`; `... p. 99` -> `False`. Same with `Lecture 2 · PDF p.52 / p.99`.
   - `pytest`: 34 passed (30 existing + 4 new). `python -m app.gate --stage 0`: passed, "Changed since baseline: none".
-  - Full gate `--name new-rule` (Stage 1, calls Gemini): not run yet. Codespaces would not load on 2026-12-13, so I could only check the rule offline. I will add the Stage 1 result here once it runs.
+  - Full gate `--name new-rule` (gemini-3.5-flash-lite, commit 014395a): Stage 0 34 passed; Stage 1 all 3 regression cases passed every rule, including Cited pages (lec01-5steps, lec02-lora, lec03-loop). pass_rate 1.00, citation_rate 1.00, search_error_rate 0.00, requests_per_question 2.33 (same as the Japanese baseline), latency mean 4.3 s / median 3.7 s / max 6.8 s. Decision: all regression cases passed. Saved in MLflow as run `new-rule`.
+  - Environment issue found on the way: my Codespace used the default image's Python 3.14, whose sqlite3 has no `enable_load_extension`, so `test_built_index_can_be_searched` failed and Stage 0 stopped the gate. Rebuilding `.venv` with uv-managed Python 3.12 (`UV_PYTHON_PREFERENCE=only-managed uv sync --frozen --python 3.12`) fixed it. The gate caught a runtime environment difference, not a code change, which is a good argument for pinning the Python version too.
 - Notes or questions:
   - The rule catches invented page numbers with zero extra LLM calls, so it fits in Stage 1 without using the request budget.
   - It checks that a cited page was retrieved, not that the page supports the claim. A wrong but retrieved page still passes; that needs LLM grading (Stage 2).
