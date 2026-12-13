@@ -105,3 +105,27 @@ def test_primary_citation_with_a_linked_translation():
     citation = 'Lecture 2 · Japanese source p. 52 · translated PDF p.75'
     match = gate.CITATION.search(citation)
     assert (int(match["lecture"]), int(match["page"])) == (2, 52)
+
+
+def _rule(answer, retrieved):
+    return gate.check_answer(answer, ["search_materials"], [], 2, retrieved)["cited_pages_retrieved"]
+
+
+def test_cited_pages_rule_rejects_a_page_search_did_not_return():
+    assert _rule("Lecture 2 · translated PDF, p. 52", {(2, 52)})
+    assert not _rule("Lecture 2 · translated PDF, p. 99", {(2, 52)})
+
+
+def test_cited_pages_rule_checks_every_page_in_a_list_or_range():
+    assert gate.cited_pages("Lecture 2 · PDF p.51, p.52") == {(2, 51), (2, 52)}
+    assert gate.cited_pages("Lecture 3 · PDF p.10–12") == {(3, 10), (3, 11), (3, 12)}
+    assert _rule("Lecture 2 · PDF p.51, p.52", {(2, 51), (2, 52)})
+    assert not _rule("Lecture 2 · PDF p.51, p.53", {(2, 51), (2, 52)})
+
+
+def test_cited_pages_rule_does_not_swallow_unrelated_numbers():
+    assert gate.cited_pages("See Lecture 1 PDF p.5. In 2024, 30 teams did this.") == {(1, 5)}
+
+
+def test_cited_pages_rule_uses_the_primary_citation_page():
+    assert _rule("Lecture 2 · Japanese source p. 52 · translated PDF p.75", {(2, 52)})
