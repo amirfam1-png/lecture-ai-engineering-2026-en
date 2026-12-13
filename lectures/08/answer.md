@@ -22,7 +22,7 @@
 - Results:
   - Step 4 checks: `Lecture 2 · translated PDF, p. 52` -> `cited_pages_retrieved: True`; `... p. 99` -> `False`. Same with `Lecture 2 · PDF p.52 / p.99`.
   - `pytest`: 34 passed (30 existing + 4 new). `python -m app.gate --stage 0`: passed, "Changed since baseline: none".
-  - Full gate `--name new-rule`: <!-- paste your Stage 1 result: per-case marks, pass_rate, citation_rate, decision -->
+  - Full gate `--name new-rule` (Stage 1, calls Gemini): not run yet. Codespaces would not load on 2026-12-13, so I could only check the rule offline. I will add the Stage 1 result here once it runs.
 - Notes or questions:
   - The rule catches invented page numbers with zero extra LLM calls, so it fits in Stage 1 without using the request budget.
   - It checks that a cited page was retrieved, not that the page supports the claim. A wrong but retrieved page still passes; that needs LLM grading (Stage 2).
