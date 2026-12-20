@@ -1,5 +1,7 @@
 # Lecture 09 homework run (Implementation level)
 
+Note: the submitted results were produced with the same scripts on a GitHub Actions runner (private repo, because the index is student-only), since the Codespaces quota was used up. `apply_change_retrieval.py` is the homework change; `apply_change.py` is the exercise STEP 3 change.
+
 Set-up: open-quri in Codespaces with Gemini, the same as problem.md Setup B. The plan sends 22 questions with the original prompt, makes one system-prompt change (the STEP 3 sentence), then sends all 22 again. Implementation needs only 2 cases (one failure and one ○ control), but rerunning all 22 also checks for regressions.
 
 Time: about 12 minutes per run at 30 s per question (Gemini free tier, about 2 per minute).
